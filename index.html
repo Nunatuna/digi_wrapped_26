@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IT Wrapped 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#000;font-family:'Bricolage Grotesque',system-ui,sans-serif;display:grid;place-items:center}
+main{position:relative;width:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--fg);transition:background .4s,color .4s}
+#bars{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;display:flex;gap:4px}
+#bars i{flex:1;height:4px;border-radius:2px;background:linear-gradient(currentColor,currentColor) no-repeat,rgb(128 128 128/.4);background-size:var(--p,0%) 100%,auto}
+.ring{position:absolute;width:130%;aspect-ratio:1;border-radius:50%;border:56px dotted var(--acc);right:-70%;top:-18%;animation:spin 40s linear infinite}
+@keyframes spin{to{rotate:1turn}}
+#slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;padding:32px 28px calc(env(safe-area-inset-bottom,0px) + 90px)}
+h1{font-size:clamp(1.7rem,5dvh,2.6rem);line-height:1.05;font-weight:800}
+.big{font-size:clamp(4rem,17dvh,9rem);line-height:.9;font-weight:800;letter-spacing:-.04em;overflow-wrap:anywhere}
+.big.word{font-size:clamp(2.6rem,8dvh,4.4rem)}
+p{font-size:clamp(1.05rem,2.6dvh,1.35rem);line-height:1.35}
+#slide>*{animation:in .5s both}
+#slide>:nth-child(2){animation-delay:.25s}
+#slide>:nth-child(3){animation-delay:.9s}
+@keyframes in{from{opacity:0;translate:0 30px}}
+nav{position:absolute;z-index:2;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;justify-content:space-between}
+button{font:inherit;font-weight:800;color:inherit;background:none;border:2px solid;border-radius:99px;padding:10px 18px;cursor:pointer}
+ol{list-style-position:inside;font-size:clamp(1.1rem,3.4dvh,2.2rem);font-weight:800}
+li{padding:1.1dvh 0;border-bottom:2px solid var(--acc)}
+@media (min-width:700px) and (min-aspect-ratio:1/1){
+#bars,nav{left:max(32px,50% - 550px);right:max(32px,50% - 550px)}
+#slide{justify-content:center;gap:3dvh;padding:60px max(32px,50% - 550px) 100px}
+h1{font-size:clamp(2rem,min(4vw,7dvh),4rem);max-width:18em}
+.big{font-size:min(22vw,34dvh,20rem)}
+.big.word{font-size:min(10vw,18dvh,9rem)}
+p{font-size:clamp(1.2rem,min(2vw,3.6dvh),1.9rem);max-width:30em}
+.ring{width:80vh;right:-30vh;top:-20vh;border-width:6vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="bars"></div>
+  <div class="ring"></div>
+  <section id="slide" aria-live="polite"></section>
+  <nav><button id="prev">Tilbage</button><button id="pause">Pause</button><button id="next">Næste</button></nav>
+</main>
+<script>
+// RET JERES TAL HER. tal = stort tal eller ord, tekst = joken.
+const slides = [
+ {titel:"Digi Wrapped", tal:"2026", tekst:"Et år med sager, projekter og “prøv nu”."},
+ {titel:"Sager", tal:"SIT skal jo også have noget at lave", tekst:"AST og SIT, the best of frenemies."},
+ {titel:"I år har vi oprettet så mange sager", tal:4407, tekst:"Nogle af dem blev endda løst."},
+ {titel:"Omregistrering af computer", tal:518, tekst:"“Nej, den er ikke ubrugt...”"},
+ {titel:"Top 5: Årets sags-emner", liste:["Computer omregistrering - 518 stk.","Funktionspostkasse - 187 stk.","Telefonnummer registrering - 154 stk.","Distributionsliste - 154 stk.","Computer afmelding - 124 stk."], tekst:"Hæsblæsende sager."},
+ {titel:"Den måned med flest sager var juni", tal:457, tekst:"Heldivis ved SIT ikke hvad frihed er."},
+ {titel:"Årets værste dag", tal:"Mandag", tekst:"I don't liiike mondaaays!"},
+ {titel:"Top 7: Travleste ugedag", liste:["Mandag - 955 stk.","Torsdag - 647 stk.","Tirsdag - 619 stk.","Onsdag - 581 stk.","Søndag - 578 stk.", "Lørdag - 553 stk.", "Fredag - 474 stk."], tekst:"Hvem sidder og opretter sager på herrens dag?!"},
+ {titel:"Bestillinger", tal:"Jeg vil gerne have adgang til...", tekst:"“Det skal du bestille på serviceportalen” er årets sætning."},
+ {titel:"IT-bestillinger i 2026", tal:1008, tekst:"Jeg ska' da ha Torkild!"},
+ {titel:"Godkendte", tal:981, tekst:"Vi er faktisk ret medgørlige her i Digi."},
+ {titel:"Afvist", tal:27, tekst:"Nice try."},
+ {titel:"Top 5: Årets mest populære bestillinger", liste:["Funktionspostkasse - 309 stk.","Distributionslister - 154 stk.","Konsulentændring - 24 stk.","Mobil/Tablet - 22 stk.","VIA-bestilling - 22 stk."], tekst:"Funktionspostkasser og distributionslister udgjorde 45,9% af bestillingerne."},
+ {titel:"Den måned med flest “Må jeg godt? ...” var juni", tal:158, tekst:"Heldigvis er det ikke SIT som bestiller din ferie."},
+ {titel:"Gennemsnitlige godkendelsestid", tal:"13 min", tekst:"“Må jeg go-” JA!"},
+ {titel:"Hvem skal man spørge om lov?", tal:532, tekst:"Kris er en guttermand."},
+ {titel:"That was all folks! Vi ses i", tal:"2027", tekst:"Lad os se hvor meget mere vi kan stresse SIT."},
+//  {titel:"Din IT-personlighed i år", tal:"Brandslukkeren", tekst:"Rolig udenpå. 47 åbne faner indeni."},
+//  {titel:"Tak for i år!", tal:"2027", tekst:"Husk: opret en ticket. Nej, et prik på skulderen tæller ikke."}
+];
+const farver = [["#2b0a5c","#f4eaff","#ff5fb0"],["#d7f54a","#17210a","#2b50ff"],["#ff5a36","#220700","#ffd23f"],["#1238c9","#fff","#6ff2d2"],["#ffb3d9","#3a0523","#e0115f"]];
+const $ = id => document.getElementById(id), main = document.querySelector("main");
+const rolig = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const VARIGHED = 7000;
+let i = 0, tid = 0, sidst = 0, pause = rolig;
+
+slides.forEach(() => $("bars").append(document.createElement("i")));
+
+function vis(n){
+  i = Math.max(0, Math.min(slides.length - 1, n)); tid = 0;
+  const s = slides[i], [bg, fg, acc] = farver[i % farver.length];
+  main.style.cssText = `--bg:${bg};--fg:${fg};--acc:${acc}`;
+  if (s.liste) { $("slide").innerHTML = `<h1>${s.titel}</h1><ol>${s.liste.map(x => `<li>${x}</li>`).join("")}</ol><p>${s.tekst}</p>`; return; }
+  const erTal = typeof s.tal === "number";
+  $("slide").innerHTML = `<h1>${s.titel}</h1>${s.tal === undefined ? "" : `<div class="big ${erTal || s.tal.length < 6 ? "" : "word"}">${erTal ? 0 : s.tal}</div>`}<p>${s.tekst}</p>`;
+  if (erTal) {
+    const el = $("slide").children[1], start = performance.now();
+    const tæl = t => {
+      const k = rolig ? 1 : Math.min(1, Math.max(0, (t - start) / 1200));
+      el.textContent = Math.round(s.tal * (1 - (1 - k) ** 3)).toLocaleString("da-DK");
+      if (k < 1 && el.isConnected) requestAnimationFrame(tæl);
+    };
+    requestAnimationFrame(tæl);
+  }
+}
+function ur(t){
+  if (!pause) tid += Math.min(100, t - sidst);
+  sidst = t;
+  if (tid >= VARIGHED && i < slides.length - 1) vis(i + 1);
+  [...$("bars").children].forEach((b, n) => b.style.setProperty("--p", (n < i ? 100 : n > i ? 0 : Math.min(100, tid / VARIGHED * 100)) + "%"));
+  requestAnimationFrame(ur);
+}
+function skiftPause(){ pause = !pause; $("pause").textContent = pause ? "Afspil" : "Pause"; }
+
+$("prev").onclick = () => vis(i - 1);
+$("next").onclick = () => vis(i === slides.length - 1 ? 0 : i + 1);
+$("pause").onclick = skiftPause;
+if (rolig) $("pause").textContent = "Afspil";
+$("slide").onclick = e => { const r = main.getBoundingClientRect(); vis(e.clientX - r.left < r.width / 3 ? i - 1 : i + 1); };
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") vis(i + 1);
+  if (e.key === "ArrowLeft") vis(i - 1);
+  if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); skiftPause(); }
+});
+vis(0);
+requestAnimationFrame(ur);
+</script>
+</body>
+</html>
